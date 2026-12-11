@@ -807,12 +807,7 @@ namespace LolAccountSwitcher
                 string companionPath = ConfigManager.Get("General", "CompanionAppPath", ConfigManager.Get("General", "BlitzPath", ""));
                 CompanionAppService.TerminateCompanionApp(string.IsNullOrEmpty(companionPath) ? null : companionPath);
 
-                string killCmd = ConfigManager.Get("General", "KillLeagueCommand", "").Trim();
-                string killArgs = ConfigManager.Get("General", "KillLeagueArgs", "").Trim();
-                if (!string.IsNullOrEmpty(killCmd))
-                {
-                    await CustomScriptService.ExecuteCommandAsync(killCmd, killArgs);
-                }
+                await CustomScriptService.ExecuteTriggerAsync(ScriptTriggerTiming.KillLeague);
 
                 string killGuidStr = ConfigManager.Get("General", "KillLeaguePowerPlanGuid", "").Trim();
                 if (!string.IsNullOrEmpty(killGuidStr) && Guid.TryParse(killGuidStr, out Guid killGuid))
@@ -1039,13 +1034,8 @@ namespace LolAccountSwitcher
             string riotGamesPath = ConfigManager.Get("General", "RiotGamesPath", "");
             string riotProfilePath = ConfigManager.Get("General", "RiotProfilePath", "");
 
-            // 0. ADIM: Hesap Geçişi Öncesi Özel Komut / .exe / CLI Çalıştır
-            string preSwitchCmd = ConfigManager.Get("General", "PreSwitchCommand", "").Trim();
-            string preSwitchArgs = ConfigManager.Get("General", "PreSwitchArgs", "").Trim();
-            if (!string.IsNullOrEmpty(preSwitchCmd))
-            {
-                await CustomScriptService.ExecuteCommandAsync(preSwitchCmd, preSwitchArgs, acc);
-            }
+            // 0. ADIM: Hesap Geçişi Öncesi Özel Komutlar / .exe / CLI Çalıştır
+            await CustomScriptService.ExecuteTriggerAsync(ScriptTriggerTiming.PreSwitch, acc);
 
             // 1. ADIM: İsim ve Dizin bazlı süreçleri sonlandır
             ShowInAppToast(LocalizationManager.Get("SwitchProgress1"), "🛑", 1600);
@@ -1108,13 +1098,8 @@ namespace LolAccountSwitcher
             // 7. ADIM: Bildirim Sesini Çal
             SoundService.PlayAccountSwitchSound(1.0);
 
-            // 8. ADIM: Hesap Geçişi Sonrası Özel Komut / .exe / CLI Çalıştır
-            string postSwitchCmd = ConfigManager.Get("General", "PostSwitchCommand", "").Trim();
-            string postSwitchArgs = ConfigManager.Get("General", "PostSwitchArgs", "").Trim();
-            if (!string.IsNullOrEmpty(postSwitchCmd))
-            {
-                await CustomScriptService.ExecuteCommandAsync(postSwitchCmd, postSwitchArgs, acc);
-            }
+            // 8. ADIM: Hesap Geçişi Sonrası Özel Komutlar / .exe / CLI Çalıştır
+            await CustomScriptService.ExecuteTriggerAsync(ScriptTriggerTiming.PostSwitch, acc);
             // 9. ADIM: Aktif Hesabı İşaretle ve INI Yapılandırmasına Kaydet
             ConfigManager.Set("General", "ActiveAccountId", acc.Id);
             foreach (var a in Accounts)
@@ -1254,13 +1239,8 @@ namespace LolAccountSwitcher
             string companionPath = ConfigManager.Get("General", "CompanionAppPath", ConfigManager.Get("General", "BlitzPath", ""));
             CompanionAppService.TerminateCompanionApp(string.IsNullOrEmpty(companionPath) ? null : companionPath);
 
-            // 0. ADIM: LoL Kapat Sırasında Özel Komut / .exe / CLI Çalıştır
-            string killCmd = ConfigManager.Get("General", "KillLeagueCommand", "").Trim();
-            string killArgs = ConfigManager.Get("General", "KillLeagueArgs", "").Trim();
-            if (!string.IsNullOrEmpty(killCmd))
-            {
-                await CustomScriptService.ExecuteCommandAsync(killCmd, killArgs);
-            }
+            // 0. ADIM: LoL Kapat Sırasında Özel Komutlar / .exe / CLI Çalıştır
+            await CustomScriptService.ExecuteTriggerAsync(ScriptTriggerTiming.KillLeague);
 
             // 1. Ayarlanan LoL Kapat Güç Planını devreye al (PowerManager - Win32 API)
             string killGuidStr = ConfigManager.Get("General", "KillLeaguePowerPlanGuid", "").Trim();
